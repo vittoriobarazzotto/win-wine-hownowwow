@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How Now Wow Chart - Win & Wine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f2ede2;
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+        }
+        
+        /* GRAFICO */
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 60px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            position: relative;
+            height: 500px;
+        }
+        
+        .chart-area {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-left: 3px solid #5a3921;
+            border-bottom: 3px solid #5a3921;
+        }
+        
+        /* PUNTI DEL GRAFICO */
+        .chart-point {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .chart-point:hover {
+            transform: scale(1.2);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+        
+        .point-mini-serie {
+            background: #a05252;
+            top: 70%;  /* Difficoltà: Facile */
+            left: 40%; /* Wow: Medio */
+        }
+        
+        .point-mappatura {
+            background: #d4a574;
+            top: 50%;  /* Difficoltà: Media */
+            left: 60%; /* Wow: Medio-Alto */
+        }
+        
+        .point-spettacoli {
+            background: #4a7ba6;
+            top: 20%;  /* Difficoltà: Molto Alta */
+            left: 70%; /* Wow: Alto */
+        }
+        
+        .point-videogame {
+            background: #5a8c5a;
+            top: 30%;  /* Difficoltà: Alta */
+            left: 85%; /* Wow: Molto Alto */
+        }
+        
+        /* DETTAGLI */
+        .details-view {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none;
+            text-align: left;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .details-view.active {
+            display: block;
+        }
+        
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f2ede2;
+        }
+        
+        .details-title {
+            font-size: 2rem;
+            color: #5a3921;
+        }
+        
+        .back-btn {
+            background: #5a3921;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: #3a2911;
+            transform: translateY(-2px);
+        }
+        
+        .analysis-content {
+            margin-top: 25px;
+        }
+        
+        .analysis-section {
+            margin-bottom: 25px;
+        }
+        
+        .analysis-title {
+            font-size: 1.3rem;
+            color: #5a3921;
+            margin-bottom: 15px;
+            border-left: 4px solid;
+            padding-left: 15px;
+        }
+        
+        .difficulty-analysis .analysis-title {
+            border-left-color: #a05252;
+        }
+        
+        .wow-analysis .analysis-title {
+            border-left-color: #5a8c5a;
+        }
+        
+        .analysis-list {
+            list-style: none;
+            padding-left: 20px;
+        }
+        
+        .analysis-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid #f2ede2;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .analysis-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .list-bullet {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 15px;
+            margin-top: 8px;
+            flex-shrink: 0;
+        }
+        
+        .difficulty-analysis .list-bullet {
+            background: #a05252;
+        }
+        
+        .wow-analysis .list-bullet {
+            background: #5a8c5a;
+        }
+        
+        @media (max-width: 768px) {
+            .chart-container {
+                padding: 40px;
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- GRAFICO -->
+        <div id="chart-view" class="chart-container">
+            <div class="chart-area">
+                <!-- Punti del grafico -->
+                <div class="chart-point point-mini-serie" onclick="showDetails('mini-serie')">
+                    MS
+                </div>
+                
+                <div class="chart-point point-mappatura" onclick="showDetails('mappatura')">
+                    M3D
+                </div>
+                
+                <div class="chart-point point-spettacoli" onclick="showDetails('spettacoli')">
+                    SN
+                </div>
+                
+                <div class="chart-point point-videogame" onclick="showDetails('videogame')">
+                    VG
+                </div>
+            </div>
+        </div>
+        
+        <!-- DETTAGLI MINI SERIE -->
+        <div id="mini-serie" class="details-view">
+            <div class="details-header">
+                <h2 class="details-title">Mini Serie</h2>
+                <button class="back-btn" onclick="showChartView()">← Torna al Grafico</button>
+            </div>
+            <div class="analysis-content">
+                <div class="analysis-section difficulty-analysis">
+                    <h3 class="analysis-title">Difficoltà: FACILE</h3>
+                    <ul class="analysis-list">
+                        <li><div class="list-bullet"></div>Formato televisivo standard e consolidato</li>
+                        <li><div class="list-bullet"></div>Team di produzione facilmente reperibile</li>
+                        <li><div class="list-bullet"></div>Tecnologie di ripresa ampiamente disponibili</li>
+                        <li><div class="list-bullet"></div>Processi produttivi ben definiti</li>
+                    </ul>
+                </div>
+                <div class="analysis-section wow-analysis">
+                    <h3 class="analysis-title">Effetto Wow: MEDIO</h3>
+                    <ul class="analysis-list">
+                        <li><div class="list-bullet"></div>Formato familiare al grande pubblico</li>
+                        <li><div class="list-bullet"></div>Storytelling tradizionale ma efficace</li>
+                        <li><div class="list-bullet"></div>Buona visibilità ma limitata innovazione</li>
+                        <li><div class="list-bullet"></div>Impatto mediatico standard</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- DETTAGLI MAPPATURA 3D -->
+        <div id="mappatura" class="details-view">
+            <div class="details-header">
+                <h2 class="details-title">Mappatura 3D</h2>
+                <button class="back-btn" onclick="showChartView()">← Torna al Grafico</button>
+            </div>
+            <div class="analysis-content">
+                <div class="analysis-section difficulty-analysis">
+                    <h3 class="analysis-title">Difficoltà: MEDIA</h3>
+                    <ul class="analysis-list">
+                        <li><div class="list-bullet"></div>Tecnologia complessa ma consolidata</li>
+                        <li><div class="list-bullet"></div>Problemi di installazione su struttura storica</li>
+                        <li><div class="list-bullet"></div>Manutenzione continua richiesta</li>
+                        <li><div class="list-bullet"></div>Vincoli architettonici da rispettare</li>
+                    </ul>
+                </div>
+                <div class="analysis-section wow-analysis">
+                    <h3 class="analysis-title">Effetto Wow: MEDIO-ALTO</h3>
+                    <ul class="analysis-list">
+                        <li><div class="list-bullet"></div>Impatto visivo spettacolare e immediato</li>
+                        <li><div class="list-bullet"></div>Esperienza immersiva per gli spettatori</li>
+                        <li><div class="list-bullet"></div>Forte condivisione sui social media</li>
+                        <li><div class="list-bullet"></div>Riesce a "far rivivere" la storia</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- DETTAGLI SPETTACOLI NOTTURNI -->
+        <div id="spettacoli" class="details-view">
+            <div class="details-header">
+                <h2 class="details-title">Spettacoli Notturni</h2>
+                <button class="back-btn" onclick="showChartView()">← Torna al Grafico</button>
+            </div>
+            <div class="analysis-content">
+                <div class="analysis-section difficulty-analysis">
+                    <h3 class="analysis-title">Difficoltà: MOLTO ALTA</h3>
+                    <ul class="analysis-list">
+                        <li><div class="list-bullet"></div>Permessi speciali complessi da ottenere</li>
+                        <li><div class="list-bullet"></div>Logistica notturna molto impegnativa</li>
+                        <li><div class="list-bullet"></div>Personale altamente specializzato richiesto</li>
+                        <li><div class="list-bullet"></div>Vincoli stagionali e meteorologici</li>
+                        <li><div class="list-bullet"></div>Gestione sicurezza complessa</li>
+                    </ul>
+                </div>
+                <div class="analysis-section wow-analysis">
+                    <h3 class="analysis-title">Effetto Wow: ALTO</h3>
+                    <ul class="analysis-list">
+                        <li><div class="list-bullet"></div>Esperienza multisensoriale unica</li>
+                        <li><div class="list-bullet"></div>Fortissimo impatto emotivo sui partecipanti</li>
+                        <li><div class="list-bullet"></div>Alta condivisione e viralità sui social</li>
+                        <li><div class="list-bullet"></div>Perfetto per target premium ed esperienziale</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- DETTAGLI VIDEOGAME -->
+        <div id="videogame" class="details-view">
+            <div class="details-header">
+                <h2 class="details-title">Video Game</h2>
+                <button class="back-btn" onclick="showChartView()">← Torna al Grafico</button>
+            </div>
+            <div class="analysis-content">
+                <div class="analysis-section difficulty-analysis">
+                    <h3 class="analysis-title">Difficoltà: ALTA</h3>
+                    <ul class="analysis-list">
+                        <li><div class="list-bullet"></div>Sviluppo tecnico complesso e strutturato</li>
+                        <li><div class="list-bullet"></div>Team specializzato con competenze specifiche</li>
+                        <li><div class="list-bullet"></div>Tempi di sviluppo medio-lunghi</li>
+                        <li><div class="list-bullet"></div>Investimento iniziale significativo</li>
+                    </ul>
+                </div>
+                <div class="analysis-section wow-analysis">
+                    <h3 class="analysis-title">Effetto Wow: MOLTO ALTO</h3>
+                    <ul class="analysis-list">
+                        <li><div class="list-bullet"></div>Esperienza completamente innovativa nel settore vino</li>
+                        <li><div class="list-bullet"></div>Engagement profondo e duraturo nel tempo</li>
+                        <li><div class="list-bullet"></div>Attrazione target giovani e digitale globale</li>
+                        <li><div class="list-bullet"></div>Monetizzazione integrata e scalabile</li>
+                        <li><div class="list-bullet"></div>Posizionamento all'avanguardia assoluta</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showDetails(ideaId) {
+            // Nascondi il grafico
+            document.getElementById('chart-view').style.display = 'none';
+            
+            // Nascondi tutti i dettagli
+            document.querySelectorAll('.details-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            
+            // Mostra i dettagli dell'idea selezionata
+            document.getElementById(ideaId).classList.add('active');
+        }
+        
+        function showChartView() {
+            // Nascondi tutti i dettagli
+            document.querySelectorAll('.details-view').forEach(view => {
+                view.classList.remove('active');
+            });
+            
+            // Mostra il grafico
+            document.getElementById('chart-view').style.display = 'block';
+        }
+        
+        // Inizializza mostrando il grafico
+        document.getElementById('chart-view').style.display = 'block';
+    </script>
+</body>
+</html>
